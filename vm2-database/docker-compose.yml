@@ -1,0 +1,40 @@
+version: '3.8'
+
+networks:
+  db-network:
+    driver: bridge
+
+services:
+
+  postgresql:
+    image: postgres:16-alpine
+    container_name: postgresql
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_DB=smartnetwork
+      - POSTGRES_USER=admin
+      - POSTGRES_PASSWORD=Admin1234
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - db-network
+    restart: always
+
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: pgadmin
+    ports:
+      - "8080:80"
+    environment:
+      - PGADMIN_DEFAULT_EMAIL=admin@smartnetwork.com
+      - PGADMIN_DEFAULT_PASSWORD=Admin1234
+    networks:
+      - db-network
+    restart: always
+    depends_on:
+      - postgresql
+
+volumes:
+  postgres_data:
