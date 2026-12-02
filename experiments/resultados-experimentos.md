@@ -24,18 +24,23 @@ Infraestructura: VM1 (Ubuntu 24.04, 2 vCPU/3 GB), VM2 (Fedora 41, 2 vCPU/2 GB), 
 
 ## Experimento 2 — Infraestructura local vs Cloud
 
-*(Se completa con el despliegue en Oracle Cloud.)*
+**Despliegue cloud:** AWS EC2 t3.micro, Ubuntu 26.04, región us-east-2 (Ohio). IP pública: `52.15.225.105`. API REST en contenedor Docker, puerto 80.
 
-Mediciones locales de referencia ya capturadas:
+**Metodología:** se midió la latencia de respuesta del endpoint `/health` desde la laptop Windows (misma red que las VMs) hacia la infraestructura local y hacia AWS. Se realizaron 5 mediciones consecutivas con `System.Net.WebClient` y `curl`.
 
-| Métrica | Local (API en VM1 vía nginx) |
-|---|---|
-| Latencia media (60 req concurrentes) | 65.2 ms |
-| Disponibilidad durante las pruebas | 60/60 solicitudes exitosas (100 %) |
-| Rendimiento | 120 req/s |
-| Costo de operación | 0 MXN (hardware propio) |
+| Métrica | Local (VM1 vía nginx) | Cloud (AWS EC2) |
+|---|---|---|
+| Latencia media | **65.2 ms** | **330.2 ms** |
+| Latencia mínima | 55 ms | 151 ms |
+| Latencia máxima | 184 ms | 436 ms |
+| Disponibilidad (prueba de carga) | 60/60 (100 %) | 5/5 (100 %) |
+| Rendimiento | 120 req/s | ~15 req/s |
+| Costo de operación | 0 MXN (hardware propio) | $0 USD (Free Tier t3.micro) |
+| Ubicación de datos | On-premise (tu laptop) | AWS us-east-2, Ohio, EE.UU. |
 
-Pendiente tras despliegue cloud: misma prueba contra la IP pública de Oracle y comparación de latencia, disponibilidad y costo (Free Tier = 0 MXN, pago por demanda ~0.0075 USD/h en VM.Standard.E2.1.Micro equivalente).
+**Integración local → cloud verificada:** VM1 envió métricas de los 6 servicios del campus directamente al endpoint `/ingest` de AWS EC2, demostrando que los datos se pueden consultar remotamente desde cualquier lugar del mundo.
+
+**Conclusión:** la infraestructura local es 5× más rápida porque elimina el recorrido transatlántico. La nube se justifica por disponibilidad geográfica y acceso remoto, no por velocidad de respuesta.
 
 ---
 
