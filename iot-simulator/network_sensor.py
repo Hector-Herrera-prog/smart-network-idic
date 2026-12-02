@@ -1,4 +1,6 @@
+import os
 import paho.mqtt.client as mqtt
+from paho.mqtt.enums import CallbackAPIVersion
 import json
 import time
 import random
@@ -7,8 +9,10 @@ import logging
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
-MQTT_BROKER = "192.168.56.10"
-MQTT_PORT   = 1883
+# Puerto 11883 en el host (Windows reserva el rango 1881-1980,
+# por lo que el NAT de VirtualBox publica MQTT ahi)
+MQTT_BROKER = os.environ.get("MQTT_HOST", "127.0.0.1")
+MQTT_PORT   = int(os.environ.get("MQTT_PORT", 11883))
 INTERVAL    = 3  # segundos entre envios
 
 SERVICES = ["api-service", "postgresql", "mosquitto", "grafana", "nginx", "node-red"]
@@ -35,13 +39,13 @@ def generate_metric(service):
         "timestamp":    time.time()
     }
 
-def on_connect(client, userdata, flags, rc):
-    if rc == 0:
+def on_connect(client, userdata, flags, reason_code, properties=None):
+    if reason_code == 0:
         logger.info("Conectado al broker MQTT")
     else:
-        logger.error(f"Error de conexion: {rc}")
+        logger.error(f"Error de conexion: {reason_code}")
 
-client = mqtt.Client(client_id="iot-simulator")
+client = mqtt.Client(callback_api_version=CallbackAPIVersion.VERSION2, client_id="iot-simulator")
 client.on_connect = on_connect
 
 logger.info(f"Conectando a {MQTT_BROKER}:{MQTT_PORT}...")

@@ -3,33 +3,26 @@ version: '3.8'
 networks:
   smart-network:
     driver: bridge
-    ipam:
-      config:
-        - subnet: 172.20.0.0/16
 
 services:
-
-  # API REST - Servicio principal de monitoreo de red
+  # API REST - escalable (1 a N replicas, nginx balancea via DNS de Docker)
   api-service:
     build: ./api-service
-    container_name: api-service
-    ports:
-      - "5000:5000"
     environment:
       - DB_HOST=192.168.56.11
       - DB_PORT=5432
       - DB_NAME=smartnetwork
       - DB_USER=admin
       - DB_PASSWORD=Admin1234
-      - MQTT_BROKER=localhost
-      - MQTT_PORT=1883
     networks:
       - smart-network
     restart: always
+    ports:
+      - "5000-5002:5000"
     depends_on:
       - mosquitto
 
-  # Broker MQTT - Recibe datos del simulador IoT
+  # Broker MQTT - recibe datos del simulador IoT
   mosquitto:
     image: eclipse-mosquitto:2.0
     container_name: mosquitto
@@ -44,7 +37,7 @@ services:
       - smart-network
     restart: always
 
-  # Procesador MQTT - Lee del broker y guarda en DB
+  # Procesador MQTT - lee del broker y guarda en DB
   mqtt-processor:
     build: ./mqtt-processor
     container_name: mqtt-processor
@@ -62,7 +55,7 @@ services:
     depends_on:
       - mosquitto
 
-  # Nginx - Proxy inverso y balanceador
+  # Nginx - proxy inverso y balanceador (DNS dinamico para replicas)
   nginx:
     image: nginx:alpine
     container_name: nginx

@@ -14,11 +14,6 @@ scrape_configs:
     static_configs:
       - targets: ['localhost:9090']
 
-  - job_name: 'api-service'
-    static_configs:
-      - targets: ['192.168.56.10:5000']
-    metrics_path: '/metrics'
-
   - job_name: 'node-exporter-vm1'
     static_configs:
       - targets: ['192.168.56.10:9100']
